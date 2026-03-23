@@ -52,6 +52,7 @@ export const analyticsAPI = {
   getTopProducts: (params) => api.get('/analytics/top-products', { params }),
   getWarehouseOverview: () => api.get('/analytics/warehouse-overview'),
   getWarehouseSuggestions: () => api.get('/analytics/warehouse-suggestions'),
+  getChurnRisk: (params) => api.get('/analytics/churn-risk', { params }),
 };
 
 export const trendAPI = {

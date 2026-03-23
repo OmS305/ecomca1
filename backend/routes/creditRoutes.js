@@ -4,7 +4,7 @@ import { verifyJWT, roleCheck } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
-router.get('/dashboard', verifyJWT, roleCheck('buyer', 'vendor'), getCreditDashboard);
-router.post('/payment', verifyJWT, roleCheck('buyer', 'vendor'), recordPayment);
+router.get('/dashboard', verifyJWT, roleCheck('buyer'), getCreditDashboard);
+router.post('/payment', verifyJWT, roleCheck('buyer'), recordPayment);
 
 export default router;

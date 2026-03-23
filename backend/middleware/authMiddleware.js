@@ -24,8 +24,10 @@ export const verifyJWT = async (req, res, next) => {
 };
 
 export const roleCheck = (...roles) => {
+  const allowedRoles = roles.filter(Boolean);
+
   return (req, res, next) => {
-    if (!roles.includes(req.user.role)) {
+    if (!req.user || !allowedRoles.includes(req.user.role)) {
       return res.status(403).json({ message: 'Access denied' });
     }
     next();

@@ -7,6 +7,6 @@ const router = express.Router();
 
 router.post('/register', checkGSTFormat, registerUser);
 router.post('/login', loginUser);
-router.get('/dashboard', verifyJWT, roleCheck('buyer', 'vendor'), getPersonalizedDashboard);
+router.get('/dashboard', verifyJWT, roleCheck('buyer'), getPersonalizedDashboard);
 
 export default router;

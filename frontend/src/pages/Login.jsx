@@ -1,5 +1,5 @@
 import { useState, useContext } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { authAPI } from '../services/api';
 import { AuthContext } from '../context/AuthContext';
 import Button from '../components/Button';
@@ -28,13 +28,11 @@ const Login = () => {
     try {
       const response = await authAPI.login(formData);
       login(response.data.user, response.data.token);
-      
-      // Redirect based on role
-      if (response.data.user.role === 'admin') {
-        navigate('/admin');
-      } else {
-        navigate('/dashboard');
-      }
+
+      navigate(
+        response.data.redirect || (response.data.user.role === 'admin' ? '/admin' : '/dashboard'),
+        { replace: true }
+      );
     } catch (error) {
       setError(error.response?.data?.message || 'Login failed');
     } finally {
@@ -81,9 +79,9 @@ const Login = () => {
 
           <p className="text-center text-gray-600 text-sm">
             New to StyleStock PRO?{' '}
-            <a href="/register" className="text-gray-900 font-medium hover:underline">
+            <Link className="text-gray-900 font-medium hover:underline" to="/register">
               Register here
-            </a>
+            </Link>
           </p>
         </form>
       </Card>

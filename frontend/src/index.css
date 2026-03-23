@@ -5,3 +5,45 @@
 body {
   @apply bg-beige-50 text-gray-800;
 }
+
+.crm-progress-stripe {
+  background-size: 200% 100%;
+  animation: crm-progress-shift 6s linear infinite;
+}
+
+.crm-confetti-piece {
+  position: absolute;
+  top: -1.5rem;
+  display: block;
+  border-radius: 999px;
+  opacity: 0;
+  animation-name: crm-confetti-fall;
+  animation-timing-function: ease-out;
+  animation-fill-mode: forwards;
+}
+
+@keyframes crm-progress-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+@keyframes crm-confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+
+  10% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 12rem, 0) rotate(520deg);
+  }
+}

@@ -8,8 +8,8 @@ import { verifyJWT, roleCheck } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
-router.get('/trending', verifyJWT, roleCheck('buyer', 'vendor', 'admin'), getTrendingProducts);
-router.get('/analysis/:productId', verifyJWT, roleCheck('buyer', 'vendor', 'admin'), getTrendAnalysis);
-router.get('/catalog', verifyJWT, roleCheck('buyer', 'vendor', 'admin'), getVisualCatalog);
+router.get('/trending', verifyJWT, roleCheck('buyer', 'admin'), getTrendingProducts);
+router.get('/analysis/:productId', verifyJWT, roleCheck('buyer', 'admin'), getTrendAnalysis);
+router.get('/catalog', verifyJWT, roleCheck('buyer', 'admin'), getVisualCatalog);
 
 export default router;

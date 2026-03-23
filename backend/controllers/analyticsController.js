@@ -338,3 +338,91 @@ export const getDashboardSummary = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+
+export const getChurnRiskAccounts = async (req, res) => {
+  try {
+    const churnDays = parseInt(req.query.churnDays || 30, 10);
+    const limit = parseInt(req.query.limit || 6, 10);
+    const thresholdDate = new Date(Date.now() - churnDays * 24 * 60 * 60 * 1000);
+
+    const atRiskAccounts = await Order.aggregate([
+      {
+        $match: {
+          status: { $in: ['confirmed', 'shipped', 'delivered'] }
+        }
+      },
+      {
+        $group: {
+          _id: '$userId',
+          lastOrderDate: { $max: '$orderDate' },
+          totalOrders: { $sum: 1 },
+          totalSpend: { $sum: '$totalAmount' }
+        }
+      },
+      {
+        $match: {
+          lastOrderDate: { $lte: thresholdDate }
+        }
+      },
+      {
+        $lookup: {
+          from: 'users',
+          localField: '_id',
+          foreignField: '_id',
+          as: 'user'
+        }
+      },
+      {
+        $unwind: '$user'
+      },
+      {
+        $match: {
+          'user.role': 'buyer'
+        }
+      },
+      {
+        $sort: {
+          lastOrderDate: 1
+        }
+      },
+      {
+        $limit: limit
+      }
+    ]);
+
+    const data = atRiskAccounts.map((account) => {
+      const daysSinceLastOrder = Math.max(
+        churnDays,
+        Math.floor((Date.now() - new Date(account.lastOrderDate).getTime()) / (1000 * 60 * 60 * 24))
+      );
+
+      let riskLevel = 'medium';
+      if (daysSinceLastOrder >= 60) {
+        riskLevel = 'critical';
+      } else if (daysSinceLastOrder >= 45) {
+        riskLevel = 'high';
+      }
+
+      return {
+        userId: account._id,
+        businessName: account.user.businessName,
+        city: account.user.city,
+        businessType: account.user.businessType,
+        lastOrderDate: account.lastOrderDate,
+        daysSinceLastOrder,
+        totalOrders: account.totalOrders,
+        totalSpend: Math.round(account.totalSpend),
+        riskLevel,
+        recommendedOffer: account.totalSpend > 250000 ? 'Exclusive restock incentive' : 'Win-back credit'
+      };
+    });
+
+    res.status(200).json({
+      data,
+      churnDays,
+      generatedAt: new Date()
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};

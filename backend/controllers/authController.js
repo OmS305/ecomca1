@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
+import Order from '../models/Order.js';
 import { mockGSTVerification } from '../middleware/gstVerificationMiddleware.js';
 
 export const registerUser = async (req, res) => {
@@ -47,7 +48,9 @@ export const registerUser = async (req, res) => {
         email: user.email,
         role: user.role,
         isVerified: user.isVerified,
-        city: user.city
+        city: user.city,
+        businessType: user.businessType,
+        createdAt: user.createdAt
       }
     });
   } catch (error) {
@@ -77,9 +80,11 @@ export const loginUser = async (req, res) => {
       process.env.JWT_SECRET,
       { expiresIn: '7d' }
     );
+    const redirect = user.role === 'admin' ? '/admin' : '/dashboard';
 
     res.status(200).json({
       message: 'Login successful',
+      redirect,
       token,
       user: {
         id: user._id,
@@ -87,7 +92,9 @@ export const loginUser = async (req, res) => {
         email: user.email,
         role: user.role,
         isVerified: user.isVerified,
-        city: user.city
+        city: user.city,
+        businessType: user.businessType,
+        createdAt: user.createdAt
       }
     });
   } catch (error) {
@@ -98,6 +105,10 @@ export const loginUser = async (req, res) => {
 export const getPersonalizedDashboard = async (req, res) => {
   try {
     const userCity = req.user.city;
+    const activeOrderQuery = {
+      userId: req.user._id,
+      status: { $ne: 'cancelled' }
+    };
 
     // Mock product data with region-based recommendations
     const mockProducts = [
@@ -115,6 +126,43 @@ export const getPersonalizedDashboard = async (req, res) => {
     const trendingProducts = mockProducts.filter(p => p.category === 'trending' && p.region === userCity).slice(0, 3);
     const recommendedProducts = mockProducts.filter(p => p.category === 'recommended').slice(0, 3);
     const fastMovingProducts = mockProducts.filter(p => p.category === 'fastMoving').slice(0, 4);
+    const orderCount = await Order.countDocuments(activeOrderQuery);
+    const latestOrder = await Order.findOne(activeOrderQuery)
+      .sort({ orderDate: -1 })
+      .select('orderDate totalAmount status');
+    const daysSinceSignup = Math.max(
+      0,
+      Math.floor((Date.now() - new Date(req.user.createdAt).getTime()) / (1000 * 60 * 60 * 24))
+    );
+
+    const onboardingSteps = [
+      {
+        key: 'gstVerification',
+        label: 'GST Verification',
+        complete: Boolean(req.user.isVerified),
+        helperText: req.user.isVerified ? 'GST profile verified successfully.' : 'Submit a valid GST profile for verification.'
+      },
+      {
+        key: 'profileSetup',
+        label: 'Profile Setup',
+        complete: Boolean(
+          req.user.businessName &&
+          req.user.gstNumber &&
+          req.user.businessType &&
+          req.user.city &&
+          req.user.email
+        ),
+        helperText: 'Business identity, category and city profile are on file.'
+      },
+      {
+        key: 'firstPurchase',
+        label: 'First Purchase',
+        complete: orderCount > 0,
+        helperText: orderCount > 0 ? 'Your account is now live with a completed purchase.' : 'Place your first order to unlock your live buying journey.'
+      }
+    ];
+    const completedOnboardingSteps = onboardingSteps.filter((step) => step.complete).length;
+    const onboardingProgress = Math.round((completedOnboardingSteps / onboardingSteps.length) * 100);
 
     res.status(200).json({
       user: {
@@ -125,7 +173,21 @@ export const getPersonalizedDashboard = async (req, res) => {
       dashboard: {
         trending: trendingProducts.length > 0 ? trendingProducts : mockProducts.slice(0, 3),
         recommended: recommendedProducts,
-        fastMoving: fastMovingProducts
+        fastMoving: fastMovingProducts,
+        crm: {
+          daysSinceSignup,
+          orderCount,
+          latestOrderDate: latestOrder?.orderDate || null,
+          latestOrderValue: latestOrder?.totalAmount || 0,
+          onboardingSteps,
+          onboardingProgress,
+          completedOnboardingSteps,
+          welcomeGift: {
+            amount: 500,
+            eligible: orderCount === 0,
+            expiresInDays: Math.max(7, 14 - daysSinceSignup)
+          }
+        }
       }
     });
   } catch (error) {

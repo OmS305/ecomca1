@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { authAPI } from '../services/api';
 import Button from '../components/Button';
 import Input from '../components/Input';
@@ -22,6 +22,7 @@ const Register = () => {
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+
     if (errors[e.target.name]) {
       setErrors({ ...errors, [e.target.name]: '' });
     }
@@ -47,14 +48,9 @@ const Register = () => {
 
       const response = await authAPI.register(formData);
       setGstVerified(response.data.user.isVerified);
-      
+
       setTimeout(() => {
-        // Redirect based on role (in case admin registers)
-        if (response.data.user.role === 'admin') {
-          navigate('/admin');
-        } else {
-          navigate('/login');
-        }
+        navigate('/login', { replace: true });
       }, 2000);
     } catch (error) {
       setErrors({ submit: error.response?.data?.message || 'Registration failed' });
@@ -65,36 +61,36 @@ const Register = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6">
+    <div className="flex min-h-screen items-center justify-center p-6">
       <Card className="w-full max-w-2xl">
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">StyleStock PRO</h1>
+        <div className="mb-8 text-center">
+          <h1 className="mb-2 text-4xl font-bold text-gray-900">StyleStock PRO</h1>
           <p className="text-gray-600">B2B Fashion Wholesale Marketplace</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form className="space-y-5" onSubmit={handleSubmit}>
           <Input
             label="Business Name"
             name="businessName"
-            value={formData.businessName}
             onChange={handleChange}
-            required
             placeholder="Enter your business name"
+            required
+            value={formData.businessName}
           />
 
           <div>
             <Input
+              error={errors.gstNumber}
               label="GST Number"
               name="gstNumber"
-              value={formData.gstNumber}
               onChange={handleChange}
-              required
               placeholder="22AAAAA0000A1Z5"
-              error={errors.gstNumber}
+              required
+              value={formData.gstNumber}
             />
             {gstVerified === true && (
               <div className="mt-2 flex items-center gap-2">
-                <Badge variant="success">✓ GST Verified</Badge>
+                <Badge variant="success">GST Verified</Badge>
               </div>
             )}
             {gstVerified === false && (
@@ -105,15 +101,15 @@ const Register = () => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="mb-2 block text-sm font-medium text-gray-700">
               Business Type
             </label>
             <select
+              className="w-full rounded-xl border border-gray-200 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-gray-800"
               name="businessType"
-              value={formData.businessType}
               onChange={handleChange}
               required
-              className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-800"
+              value={formData.businessType}
             >
               <option value="">Select business type</option>
               <option value="Retailer">Retailer</option>
@@ -126,45 +122,45 @@ const Register = () => {
           <Input
             label="City"
             name="city"
-            value={formData.city}
             onChange={handleChange}
-            required
             placeholder="Mumbai"
+            required
+            value={formData.city}
           />
 
           <Input
             label="Email"
-            type="email"
             name="email"
-            value={formData.email}
             onChange={handleChange}
-            required
             placeholder="business@example.com"
+            required
+            type="email"
+            value={formData.email}
           />
 
           <Input
             label="Password"
-            type="password"
             name="password"
-            value={formData.password}
             onChange={handleChange}
-            required
             placeholder="Minimum 6 characters"
+            required
+            type="password"
+            value={formData.password}
           />
 
           {errors.submit && (
-            <p className="text-red-600 text-sm text-center">{errors.submit}</p>
+            <p className="text-center text-sm text-red-600">{errors.submit}</p>
           )}
 
-          <Button type="submit" loading={loading} className="w-full">
+          <Button className="w-full" loading={loading} type="submit">
             Register Business
           </Button>
 
-          <p className="text-center text-gray-600 text-sm">
+          <p className="text-center text-sm text-gray-600">
             Already registered?{' '}
-            <a href="/login" className="text-gray-900 font-medium hover:underline">
+            <Link className="font-medium text-gray-900 hover:underline" to="/login">
               Login here
-            </a>
+            </Link>
           </p>
         </form>
       </Card>

@@ -5,7 +5,8 @@ import {
   getTopProducts,
   getWarehouseOverview,
   suggestWarehouseReallocation,
-  getDashboardSummary
+  getDashboardSummary,
+  getChurnRiskAccounts
 } from '../controllers/analyticsController.js';
 import { verifyJWT, roleCheck } from '../middleware/authMiddleware.js';
 
@@ -18,5 +19,6 @@ router.get('/top-products', verifyJWT, roleCheck('admin'), getTopProducts);
 router.get('/warehouse-overview', verifyJWT, roleCheck('admin'), getWarehouseOverview);
 router.get('/warehouse-suggestions', verifyJWT, roleCheck('admin'), suggestWarehouseReallocation);
 router.get('/dashboard-summary', verifyJWT, roleCheck('admin'), getDashboardSummary);
+router.get('/churn-risk', verifyJWT, roleCheck('admin'), getChurnRiskAccounts);
 
 export default router;

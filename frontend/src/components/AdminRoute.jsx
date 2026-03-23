@@ -5,12 +5,12 @@ import { AuthContext } from '../context/AuthContext';
 const AdminRoute = ({ children }) => {
   const { token, user } = useContext(AuthContext);
 
-  if (!token) {
-    return <Navigate to="/login" />;
+  if (!token || !user) {
+    return <Navigate replace to="/login" />;
   }
 
   if (user?.role !== 'admin') {
-    return <Navigate to="/dashboard" />;
+    return <Navigate replace to="/dashboard" />;
   }
 
   return children;

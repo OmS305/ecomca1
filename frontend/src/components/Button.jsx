@@ -1,4 +1,4 @@
-const Button = ({ children, variant = 'primary', loading = false, ...props }) => {
+const Button = ({ children, variant = 'primary', loading = false, className = '', ...props }) => {
   const baseStyles = 'px-6 py-3 rounded-xl font-medium transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed';
   
   const variants = {
@@ -9,7 +9,7 @@ const Button = ({ children, variant = 'primary', loading = false, ...props }) =>
 
   return (
     <button 
-      className={`${baseStyles} ${variants[variant]} ${loading ? 'opacity-70' : ''}`}
+      className={`${baseStyles} ${variants[variant]} ${loading ? 'opacity-70' : ''} ${className}`}
       disabled={loading}
       {...props}
     >
