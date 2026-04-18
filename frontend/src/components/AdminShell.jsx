@@ -12,7 +12,7 @@ const adminLinks = [
   {
     icon: '\u{1F4B0}',
     label: 'Revenue Model',
-    shortLabel: 'Revenue Model',
+    shortLabel: 'Revenue',
     path: '/admin/revenue',
   },
   {
@@ -20,6 +20,25 @@ const adminLinks = [
     label: 'Market Survey',
     shortLabel: 'Market Survey',
     path: '/admin/market',
+  },
+  { divider: true },
+  {
+    icon: '\u{1F4E2}',
+    label: 'Marketing',
+    shortLabel: 'Marketing',
+    path: '/admin/marketing',
+  },
+  {
+    icon: '\u{1F91D}',
+    label: 'CRM',
+    shortLabel: 'CRM',
+    path: '/admin/crm',
+  },
+  {
+    icon: '\u{1F512}',
+    label: 'Security',
+    shortLabel: 'Security',
+    path: '/admin/security',
   },
 ];
 
@@ -78,7 +97,10 @@ const AdminShell = ({
           </div>
 
           <nav className="mt-6 space-y-3">
-            {adminLinks.map((link) => (
+            {adminLinks.map((link, idx) =>
+              link.divider ? (
+                <div key={`divider-${idx}`} className="border-t border-white/10 my-2" />
+              ) : (
               <NavLink
                 key={link.path}
                 className={({ isActive }) =>
@@ -95,7 +117,8 @@ const AdminShell = ({
                 <span className="text-base">{link.icon}</span>
                 <span>{link.label}</span>
               </NavLink>
-            ))}
+              )
+            )}
           </nav>
 
           <div className="mt-auto pt-6">
@@ -136,11 +159,18 @@ const AdminShell = ({
                     {todayLabel}
                   </span>
                   {actions}
+                  <button
+                    className="rounded-full bg-red-50 px-4 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-100"
+                    onClick={handleLogout}
+                    type="button"
+                  >
+                    🚪 Logout
+                  </button>
                 </div>
               </div>
 
               <div className="flex flex-wrap gap-2">
-                {adminLinks.map((link) => (
+                {adminLinks.filter((l) => !l.divider).map((link) => (
                   <NavLink
                     key={link.path}
                     className={({ isActive }) =>

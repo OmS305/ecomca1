@@ -69,15 +69,11 @@ export const addToCart = async (req, res) => {
       });
     }
 
-    // Get product details (mock for now)
-    const mockProduct = {
-      _id: productId,
-      name: 'Cotton Kurta Set',
-      price: 1250,
-      margin: 35,
-      category: 'Ethnic',
-      image: 'https://images.unsplash.com/photo-1583391733956-6c78276477e2?w=400'
-    };
+    // Get product details from DB
+    const product = await Product.findById(productId);
+    if (!product) {
+      return res.status(404).json({ message: 'Product not found' });
+    }
 
     // Check if item already exists
     const existingItemIndex = cart.items.findIndex(
@@ -88,13 +84,14 @@ export const addToCart = async (req, res) => {
       cart.items[existingItemIndex].quantity += quantity;
     } else {
       cart.items.push({
-        productId: mockProduct._id,
-        name: mockProduct.name,
-        price: mockProduct.price,
+        productId: product._id,
+        name: product.name,
+        price: product.price,
         quantity,
-        margin: mockProduct.margin,
-        category: mockProduct.category,
-        image: mockProduct.image
+        margin: product.margin,
+        category: product.category,
+        size: req.body.size || product.sizes?.[0]?.size || 'Free Size',
+        image: product.image
       });
     }
 

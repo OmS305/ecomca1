@@ -13,6 +13,10 @@ import Trends from './pages/Trends';
 import Catalog from './pages/Catalog';
 import CreditDashboard from './pages/CreditDashboard';
 import AdminMarketSurvey from './pages/AdminMarketSurvey';
+import AdminMarketing from './pages/AdminMarketing';
+import CRMDashboard from './pages/CRMDashboard';
+import SecurityPage from './pages/SecurityPage';
+import LandingPage from './pages/LandingPage';
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminRoute from './components/AdminRoute';
 
@@ -22,7 +26,7 @@ const HomeRedirect = () => {
   const { token, user } = useContext(AuthContext);
 
   if (!token) {
-    return <Navigate replace to="/login" />;
+    return <LandingPage />;
   }
 
   return <Navigate replace to={getHomePath(user)} />;
@@ -112,6 +116,30 @@ function App() {
             element={
               <AdminRoute>
                 <AdminMarketSurvey />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin/marketing"
+            element={
+              <AdminRoute>
+                <AdminMarketing />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin/crm"
+            element={
+              <AdminRoute>
+                <CRMDashboard />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin/security"
+            element={
+              <AdminRoute>
+                <SecurityPage />
               </AdminRoute>
             }
           />
